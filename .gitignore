@@ -1,0 +1,42 @@
+# Dependencias y gestores de paquetes
+node_modules/
+.pnpm-store/
+
+# Salidas de compilación SvelteKit / Vite / Capacitor
+.svelte-kit/
+build/
+dist/
+.vercel/
+.netlify/
+android/app/build/
+ios/App/build/
+
+# Variables de entorno y secretos (NUNCA versionar credenciales reales de DEV, QA o PRD)
+.env
+.env.*
+!.env.example
+!.env.development.example
+!.env.qa.example
+!.env.production.example
+
+# Volcados de base de datos y respaldos de replicación (PRD -> QA/DEV)
+*.dump
+*.sql.gz
+*.bak
+backups/
+tmp/
+
+# Archivos de sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# Cobertura de pruebas y reportes temporales
+coverage/
+test-results/
+playwright-report/
+blob-report/
