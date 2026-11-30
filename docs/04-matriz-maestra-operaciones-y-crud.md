@@ -13,7 +13,7 @@ flowchart TB
         M_TAX["Maestro de Impuestos, Retenciones & Fórmulas"]
     end
 
-    subgraphOps["Operaciones Administrativas y Logísticas"]
+    subgraph Ops["Operaciones Administrativas y Logísticas"]
         T1["1. Ventas de Bienes y Servicios (NIIF 15)"]
         T2["2. Compras de Bienes y Servicios (NIC 2)"]
         T3["3. Gestión de Inventarios (Kardex Multimoneda)"]
@@ -74,7 +74,7 @@ Si una empresa nueva se crea en el sistema multi-empresa, un asistente de inicia
 
 | Código CRUD | Tabla en PostgreSQL | Propósito y Atributos Configurables (Cero Hardcoding) |
 | :--- | :--- | :--- |
-| **CRUD-07** | `currencies` | Catálogo de monedas globales y monedas activas por empresa (`company_currencies`): código ISO, símbolo, cantidad de decimales contables, regla de redondeo (`HALF_UP`, `HALF_EVEN`), y bandera de inclusión obligatoria en el vector `JSONB` de asientos. |
+| **CRUD-07** | `currencies` & `company_currencies` | Catálogo global de monedas ISO (`currencies`) y monedas activas por empresa (`company_currencies`, con `company_id` y RLS): símbolo, cantidad de decimales contables, regla de redondeo (`HALF_UP`, `HALF_EVEN`), moneda funcional/presentación y bandera de inclusión obligatoria en el vector `JSONB` de asientos. |
 | **CRUD-08** | `exchange_rate_sources` & `exchange_rates` | Fuentes de tasas de cambio (ej. Banco Central, Tasa Corporativa, Mercado) y tabla histórica de tasas por fecha/hora de vigencia con tasa de compra, venta y promedio contable entre cada par de monedas configuradas. |
 | **CRUD-09** | `financial_institutions` & `payment_methods` | Catálogo de bancos, formatos de archivo de pago masivo (*layout* configurable de texto/CSV/XML por banco) y medios de pago (Transferencia, Cheque, Efectivo, Tarjeta, Compensación). |
 | **CRUD-10** | `bank_accounts` | Cuentas bancarias y cajas chicas de la empresa: moneda de denominación de la cuenta, número de cuenta, cuenta contable asociada en el Plan de Cuentas y chequeras/correlativos. |

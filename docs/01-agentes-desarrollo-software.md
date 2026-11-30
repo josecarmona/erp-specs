@@ -85,30 +85,30 @@ Cada agente posee un dominio de responsabilidad acotado, un conjunto de habilida
 
 ---
 
-### 3.3. Agente 03: Diseñador de Sistema UX/UI Minimalista Web y Móvil (`ux-ui-minimalist-erp`)
+### 3.3. Agente 03: Diseñador de Sistema UX/UI Minimalista *Mobile-First Extremo* (`ux-ui-minimalist-erp`)
 
 #### A. Especificación Contextual
-* **Rol Principal**: Concebir y mantener un sistema de diseño **moderno, minimalista, estandarizado y de alta productividad**, plenamente funcional tanto en **computadores de escritorio** (uso intensivo de teclado y grillas de datos) como en **dispositivos móviles** (smartphones y tablets vía PWA / Capacitor).
-* **Frontera de Autoridad**: Gobierna el Design System en Tailwind CSS v4, la biblioteca de componentes base (`shadcn-svelte` / `Bits UI`), los patrones de navegación adaptativa y la ergonomía visual de los reportes y formularios.
+* **Rol Principal**: Concebir y mantener un sistema de diseño **moderno, minimalista, estandarizado y diseñado primero para su uso extremo en teléfonos móviles** (smartphones en operación con una sola mano vía Web/PWA/Capacitor, integrando sus herramientas nativas de hardware) que escala limpiamente a **computadores de escritorio** (atajos de teclado y grillas densas).
+* **Frontera de Autoridad**: Gobierna el Design System en Tailwind CSS v4, la biblioteca de componentes base (`shadcn-svelte` / `Bits UI`), la capa de capacidades móviles (`src/lib/device/`), los patrones de navegación táctil y la ergonomía visual de los reportes y formularios.
 
 #### B. Habilidades Técnicas (*Hard Skills*)
-1. **Estandarización UX/UI Minimalista**:
-   - Jerarquía visual limpia, uso intencional del espacio en blanco, tipografía monoespaciada con alineación tabular (`tabular-nums`) para todas las cifras contables y códigos de cuenta.
-   - Estandarización de los 4 patrones de pantalla del ERP:
-     1. **Vista Maestro CRUD Estándar**: Barra de búsqueda/filtros dinámicos, tabla responsiva (que colapsa en tarjetas elegantes en móvil), cajón lateral (*Drawer/Sheet*) o modal de edición y acciones en lote.
-     2. **Vista Transaccional de Documento (Ventas, Compras, Asientos, Pagos)**: Cabecera compacta con selector de moneda/tasa, grilla editable por teclado para líneas de detalle y barra inferior fija (*Sticky Footer*) con totales multimoneda en vivo.
+1. **Estandarización UX/UI Minimalista y *Mobile-First Extremo***:
+   - Jerarquía visual limpia, uso intencional del espacio en blanco, tipografía monoespaciada con alineación tabular (`tabular-nums`) para todas las cifras contables y códigos de cuenta, y tamaño base `>= 16px` en inputs móviles para evitar auto-zoom.
+   - Estandarización de los 4 patrones de pantalla del ERP (diseñados primero en `360px`–`430px` y expandidos desde `md:`/`lg:`):
+     1. **Vista Maestro CRUD Estándar**: Barra de búsqueda/filtros dinámicos, tarjetas táctiles apiladas en móvil (tabla densa solo en `lg:`), *Bottom Sheet* / cajón lateral de edición y acciones en lote.
+     2. **Vista Transaccional de Documento (Ventas, Compras, Asientos, Pagos)**: Cabecera compacta con selector de moneda/tasa, líneas apiladas táctiles con `inputmode="decimal"` y barra inferior fija sobre *safe area* (*Sticky Footer*) con totales multimoneda en vivo.
      3. **Asistente Guiado Paso a Paso (*Wizard*)**: Utilizado en Cierre Contable Mensual/Anual, Liquidación de Nómina y Conciliación Bancaria, con indicadores de progreso y validaciones bloqueantes claras.
      4. **Tablero Ejecutivo de Indicadores (KPIs) y Reportes NIIF**: Tarjetas comparativas con variación porcentual, selector global de moneda de visualización en tiempo real y navegación *Drill-Down* (del indicador al balance, del balance al mayor, del mayor al asiento y documento origen).
-2. **Diseño Dual Desktop-First & Mobile-First (PWA + Capacitor)**:
-   - **En Computador**: Atajos de teclado globales (`Ctrl+K` paleta de comandos, `Alt+N` nueva línea en asiento, `Ctrl+Enter` contabilizar), tablas densas con columnas fijadas (*sticky columns*).
-   - **En Móvil**: Navegación inferior (*Bottom Bar*) para acciones rápidas (aprobar pagos, consultar KPIs, registrar gastos/facturas, escanear código de barras en inventario), gestos táctiles y adaptación automática de tablas anchas a vistas de resumen expandibles.
+2. **Arquitectura *Mobile-First* y Herramientas Nativas del Smartphone (Web APIs + PWA + Capacitor)**:
+   - **En Teléfono Móvil (Diseño Primario — `< 768px`)**: Operación con una sola mano (*Thumb Zone*), navegación inferior (*Bottom Bar*) fija con `env(safe-area-inset-bottom)`, objetivos táctiles `>= 44x44px`, `100dvh` para convivir con teclados virtuales, cero scroll horizontal y capa `src/lib/device/` para aprovechar herramientas del teléfono: cámara/escáner de barras y QR, biometría (`WebAuthn` sobre sesiones Patrón Lucia), geolocalización, `Web Share API`, háptica (`navigator.vibrate`) y cola offline en `IndexedDB`.
+   - **En Computador (`>= 1024px` — Mejora Progresiva)**: Atajos de teclado globales (`Ctrl+K` paleta de comandos, `Alt+N` nueva línea en asiento, `Ctrl+Enter` contabilizar), tablas densas con columnas fijadas (*sticky columns*) y vista dividida (*Split View*).
 
 #### C. Especificación Operativa y Entregables
 * **Entradas Requeridas**: Casos de uso funcionales de cada módulo y restricciones de límite de 750 líneas por archivo.
 * **Salidas Producidas**:
   - Componentes atómicos y moleculares en `src/lib/components/ui/` y `src/lib/components/erp/`.
-  - Configuración de PWA / Capacitor para despliegue móvil.
-  - Guía de estilos y tokens de diseño en CSS/Tailwind.
+  - Capa de capacidades de hardware/OS móvil en `src/lib/device/`, `static/manifest.webmanifest`, `src/service-worker.ts` y configuración Capacitor.
+  - Guía de estilos y tokens de diseño en CSS/Tailwind (`safe-area`, `dvh`, `tabular-nums`).
 
 ---
 
@@ -119,8 +119,8 @@ Cada agente posee un dominio de responsabilidad acotado, un conjunto de habilida
 * **Frontera de Autoridad**: Gobierna la autenticación/sesiones, el motor de permisos, los pipelines CI/CD, el aprovisionamiento de VPS, los backups y el motor de clonación/sanitización de bases de datos `PRD -> QA/DEV`.
 
 #### B. Habilidades Técnicas (*Hard Skills*)
-1. **Autenticación Segura y RBAC Dinámico Multi-Empresa**:
-   - Sesiones seguras basadas en tokens opacos firmados en base de datos (Lucia Auth / Better-Auth sobre PostgreSQL) con soporte para MFA (TOTP), rotación de sesiones, bloqueo por fuerza bruta y expiración por inactividad.
+1. **Autenticación Segura bajo Patrón Lucia y RBAC Dinámico Multi-Empresa**:
+   - Sesiones propias en PostgreSQL mediante el **Patrón Lucia** (`@oslojs/crypto`, `@oslojs/encoding`, `@oslojs/otp` y `@node-rs/argon2`): tokens opacos de alta entropía en cookie `HttpOnly` persistidos únicamente como hash SHA-256 en la tabla `user_sessions` (`UUID`), con contexto de empresa/sucursal activa (`active_company_id`, `active_branch_id`), MFA TOTP (secreto cifrado con `AES-256-GCM`), rotación de sesiones, bloqueo por fuerza bruta y expiración absoluta y por inactividad.
    - Matriz RBAC 100% almacenada en tablas CRUD (`roles`, `permissions`, `role_permissions`, `user_company_roles`), permitiendo definir permisos por:
      - **Empresa y Sucursal** (`company_id`, `branch_id`).
      - **Módulo y Acción** (`VIEW`, `CREATE`, `UPDATE`, `POST_ACCOUNTING`, `REVERSE`, `APPROVE`, `CLOSE_PERIOD`, `EXPORT`).

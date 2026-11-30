@@ -20,9 +20,10 @@ Actúa como el **Agente Diseñador de Sistema UX/UI Minimalista** definido en [0
    - **Patrón 3 (Asistente Guiado / Wizard)**: Para cierres contables mensuales/anuales, liquidación de nómina y pagos masivos.
    - **Patrón 4 (Tablero KPI & Reportes NIIF)**: Tarjetas limpias con navegación *Drill-Down* hasta el documento origen y selector de moneda instantáneo.
 
-3. **Experiencia Dual Computador y Móvil**:
-   - En **Computador (`>= 1024px`)**: Asegura navegación completa por teclado (`Tab`, `Enter`, `Ctrl+K`) para digitación contable rápida.
-   - En **Móvil (`< 768px`)**: Transforma grillas anchas en tarjetas resumidas expandibles, habilita barra de navegación inferior táctil y asegura áreas táctiles de mínimo `44x44px`.
+3. **Diseño *Mobile-First Extremo* y Herramientas del Smartphone**:
+   - **En Teléfono Móvil (Prioridad Primaria — `< 768px`)**: Diseña primero para operación con una mano (*Thumb Zone*): tarjetas apiladas expandibles sin scroll horizontal, *Bottom Sheets* en lugar de modales estrechos, barra inferior táctil con `env(safe-area-inset-bottom)`, `100dvh`, `inputmode="decimal"`/`numeric`, inputs `>= 16px` para evitar auto-zoom y objetivos táctiles `>= 44x44px`.
+   - **Herramientas del Teléfono (`src/lib/device/`)**: Integra progresivamente (Web APIs / PWA + Capacitor) cámara/escáner QR, confirmación biométrica (`WebAuthn`), geolocalización, `Web Share API`, háptica y cola offline `IndexedDB` (manteniendo cuadre `JSONB`, `RLS` y `POSTED` en servidor).
+   - **En Computador (`>= 1024px`)**: Expande progresivamente hacia grillas densas con navegación por teclado (`Tab`, `Enter`, `Ctrl+K`) y vistas divididas.
 
 4. **Control de Modularidad**:
    - Divide modales, tablas y secciones en sub-componentes o `{#snippet}` para que ningún archivo `.svelte` supere las **750 líneas**.

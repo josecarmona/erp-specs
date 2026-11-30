@@ -130,7 +130,7 @@ Esto se logra mediante **3 Reglas Matemáticas en el Motor Contable**:
 ## Macro-Tarea 16: Registro de Asientos Contables Multimoneda en `JSONB` de PostgreSQL
 
 ### 16.1. Especificación Técnica del Esquema y Validación PL/pgSQL en PostgreSQL
-Cada línea de asiento (`journal_entry_lines`) almacena la columna `currency_amounts JSONB NOT NULL` con la siguiente estructura tipada:
+Cada línea de asiento (`journal_entry_lines`) almacena la columna `currency_amounts JSONB NOT NULL` (indexada con `GIN` usando `jsonb_path_ops`) con la siguiente estructura tipada:
 
 ```json
 {
@@ -140,37 +140,56 @@ Cada línea de asiento (`journal_entry_lines`) almacena la columna `currency_amo
 }
 ```
 
-#### Función y Trigger de Integridad de Partida Doble Multimoneda en PostgreSQL:
+Las monedas obligatorias del vector por cada entidad se leen dinámicamente de `company_currencies` (`CRUD-07`, tabla aislada por `company_id` con PostgreSQL RLS activo).
+
+#### Función y Trigger Diferido de Integridad de Partida Doble Multimoneda en PostgreSQL:
 ```sql
 /**
  * POR QUÉ SE USA ESTA FUNCIÓN:
  * Garantiza a nivel del motor PostgreSQL (ACID) que ningún asiento contable pueda
- * pasar a estado 'POSTED' si presenta un descuadre (Debe != Haber) en cualquiera
- * de las monedas configuradas para la empresa dentro del campo JSONB currency_amounts.
+ * pasar a estado 'POSTED' si omite alguna moneda activa de la empresa o presenta un
+ * descuadre (Debe != Haber) en cualquiera de las monedas configuradas en company_currencies.
  */
 CREATE OR REPLACE FUNCTION fn_validate_multicurrency_journal_balance()
 RETURNS TRIGGER AS $$
 DECLARE
     v_currency_code TEXT;
+    v_line_count INTEGER;
+    v_missing_lines INTEGER;
     v_total_debit NUMERIC(28, 4);
     v_total_credit NUMERIC(28, 4);
 BEGIN
     IF NEW.status = 'POSTED' THEN
-        -- Itera sobre cada moneda activa configurada para la empresa en su maestro CRUD
+        SELECT COUNT(*) INTO v_line_count
+        FROM journal_entry_lines
+        WHERE journal_entry_id = NEW.id
+          AND company_id = NEW.company_id;
+
+        IF v_line_count = 0 THEN
+            RAISE EXCEPTION 'Asiento inválido (%): No contiene líneas contables para contabilizar.', NEW.entry_number;
+        END IF;
+
+        -- Itera sobre cada moneda activa configurada para la empresa en CRUD-07 (company_currencies)
         FOR v_currency_code IN
             SELECT currency_code FROM company_currencies
             WHERE company_id = NEW.company_id AND is_active = true
         LOOP
             SELECT
+                COUNT(*) FILTER (WHERE NOT (currency_amounts ? v_currency_code)),
                 COALESCE(SUM(((currency_amounts -> v_currency_code ->> 'debit')::NUMERIC(28,4))), 0),
                 COALESCE(SUM(((currency_amounts -> v_currency_code ->> 'credit')::NUMERIC(28,4))), 0)
-            INTO v_total_debit, v_total_credit
+            INTO v_missing_lines, v_total_debit, v_total_credit
             FROM journal_entry_lines
             WHERE journal_entry_id = NEW.id
               AND company_id = NEW.company_id;
 
+            IF v_missing_lines > 0 THEN
+                RAISE EXCEPTION 'Asiento inválido (%): Existen % líneas sin la moneda activa % en currency_amounts.',
+                    NEW.entry_number, v_missing_lines, v_currency_code;
+            END IF;
+
             IF v_total_debit <= 0 AND v_total_credit <= 0 THEN
-                RAISE EXCEPTION 'Asiento inválido (%): No existen importes registrados para la moneda activa %.', NEW.entry_number, v_currency_code;
+                RAISE EXCEPTION 'Asiento inválido (%): Total en cero para la moneda activa %.', NEW.entry_number, v_currency_code;
             END IF;
 
             IF v_total_debit <> v_total_credit THEN
@@ -182,4 +201,17 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+
+/**
+ * POR QUÉ SE USA UN CONSTRAINT TRIGGER DIFERIDO:
+ * Permite insertar la cabecera en journal_entries y sus líneas en journal_entry_lines
+ * dentro de la misma transacción ACID antes de ejecutar la validación final en el COMMIT.
+ * Se complementa con un trigger BEFORE INSERT/UPDATE/DELETE en journal_entry_lines que
+ * impide alterar líneas cuando el asiento padre ya se encuentra en estado 'POSTED' (NIC 8).
+ */
+CREATE CONSTRAINT TRIGGER trg_validate_multicurrency_journal_balance
+AFTER INSERT OR UPDATE OF status ON journal_entries
+DEFERRABLE INITIALLY DEFERRED
+FOR EACH ROW
+EXECUTE FUNCTION fn_validate_multicurrency_journal_balance();
 ```

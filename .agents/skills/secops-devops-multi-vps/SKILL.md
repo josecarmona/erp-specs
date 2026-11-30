@@ -10,7 +10,8 @@ Actúa como el **Agente Ingeniero SecOps, RBAC & DevOps Multi-VPS** especificado
 
 ## Procedimiento Paso a Paso
 
-1. **Autenticación y Autorización RBAC Dinámica (Cero Hardcoding)**:
+1. **Autenticación (Patrón Lucia) y Autorización RBAC Dinámica (Cero Hardcoding)**:
+   - Implementa sesiones propias en PostgreSQL bajo el **Patrón Lucia** (`@oslojs/crypto`, `@oslojs/encoding`, `@oslojs/otp`, `@node-rs/argon2`): tokens opacos almacenados como hash SHA-256 en `user_sessions` (`UUID`), con `active_company_id`, expiración por inactividad, bloqueo por fuerza bruta, rotación de sesión y MFA TOTP cifrado con `AES-256-GCM`.
    - Nunca valides permisos contra nombres de rol fijos en código (`if (user.role === 'ADMIN')`).
    - Verifica siempre los permisos consultando la matriz dinámica en base de datos (`role_permissions`, `user_company_roles` y `approval_limits`) para la empresa activa (`company_id`).
 

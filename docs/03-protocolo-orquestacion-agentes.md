@@ -70,9 +70,9 @@ Antes de que una funcionalidad pase del entorno local (`DEV`) al VPS de Calidad 
 ### Compuerta QG-3: Modularidad Svelte 5 y Documentación del *Porqué* (`SW-01` + `SW-03`)
 * **Criterio**:
   1. Verificación automática de conteo de líneas: ningún archivo `.svelte` supera las **750 líneas**.
-  2. Uso exclusivo de Svelte 5 Runes (`$state`, `$derived`, `$props`, `$snippets`).
+  2. Uso exclusivo de Svelte 5 Runes (`$state`, `$derived`, `$props`) y `{#snippet}` / `{@render}`.
   3. Toda función exportada o de lógica de negocio cuenta con su bloque documental explicando **por qué se usa** y su propósito contable/técnico.
-  4. Validación responsiva en viewports móviles (`375px`) y de escritorio (`1440px`).
+  4. Validación prioritaria *Mobile-First Extremo* en viewports móviles (`360x800` / `375x812`: cero overflow horizontal `scrollWidth <= innerWidth`, objetivos táctiles `>= 44x44px` y usabilidad con teclado virtual) seguida de validación en escritorio (`1440px`).
 
 ### Compuerta QG-4: Aislamiento Multi-Empresa (RLS) y RBAC (`SW-02` + `SW-04`)
 * **Criterio**: Prueba automatizada de intrusión cruzada (*Cross-Tenant Isolation Test*) donde una sesión autenticada en la `Empresa A` intenta leer, modificar o contabilizar registros con UUIDs pertenecientes a la `Empresa B`, verificando que PostgreSQL RLS devuelva cero filas o rechace la escritura a nivel de motor de base de datos.
